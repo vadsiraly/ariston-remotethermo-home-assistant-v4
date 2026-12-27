@@ -10,7 +10,7 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF
 from homeassistant.core import HomeAssistant
 
 from .const import (
@@ -133,6 +133,11 @@ class AristonWaterHeater(AristonEntity, WaterHeaterEntity):
     @property
     def current_operation(self):
         """Return current operation."""
+        if (
+            self.device.system_type == SystemType.VELIS
+            and self.device.water_heater_power_value is False
+        ):
+            return STATE_OFF
         return self.device.water_heater_current_mode_text
 
     async def async_set_temperature(self, **kwargs):
