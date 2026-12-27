@@ -92,7 +92,8 @@ class AristonWaterHeater(AristonEntity, WaterHeaterEntity):
     @property
     def max_temp(self):
         """Return the maximum temperature."""
-        boost_mode = getattr(self.device.water_heater_mode, "BOOST", None)
+        water_heater_mode = getattr(self.device, "water_heater_mode", None)
+        boost_mode = getattr(water_heater_mode, "BOOST", None)
         if boost_mode is not None and self.current_operation == boost_mode.name:
             if hasattr(self.device, "water_heater_maximum_setpoint_temperature_maximum"):
                 max_setpoint = self.device.water_heater_maximum_setpoint_temperature_maximum
@@ -146,31 +147,20 @@ class AristonWaterHeater(AristonEntity, WaterHeaterEntity):
             self.name,
         )
 
-        # Check if we are currently in BOOST mode for Lydos/Lux devices
-        from ariston.const import EvoDeviceProperties, LuxPlantMode, LydosPlantMode
-        current_mode = self.device.data.get(EvoDeviceProperties.MODE)
-        
-        is_boost = current_mode in (
-            getattr(LuxPlantMode, "BOOST", None).value if hasattr(LuxPlantMode, "BOOST") else -99,
-            getattr(LydosPlantMode, "BOOST", None).value if hasattr(LydosPlantMode, "BOOST") else -99
-        )
-
-        if is_boost and hasattr(self.device, "async_set_water_heater_boost_req_temp"):
-            await self.device.async_set_water_heater_boost_req_temp(temperature)
-        else:
-            await self.device.async_set_water_heater_temperature(temperature)
-
-        self.async_write_ha_state()
+        await self.device.async_set_water_heater_temperature(temperature)
+        self.coordinator.async_update_listeners()
 
     async def async_set_operation_mode(self, operation_mode):
         """Set operation mode."""
         await self.device.async_set_water_heater_operation_mode(operation_mode)
-        self.async_write_ha_state()
+        self.coordinator.async_update_listeners()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the water heater off."""
         await self.device.async_set_power(False)
+        self.coordinator.async_update_listeners()
 
     async def async_turn_on(self, **kwargs) -> None:
         """Turn the water heater on."""
         await self.device.async_set_power(True)
+        self.coordinator.async_update_listeners()
