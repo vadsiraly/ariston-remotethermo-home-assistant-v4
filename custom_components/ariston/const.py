@@ -910,6 +910,21 @@ ARISTON_NUMBER_TYPES: list[AristonNumberEntityDescription] = [
         value: entity.device.async_set_cooling_temperature_value(int(value)),
         whe_types=[WheType.LydosHybrid],
     ),
+    AristonNumberEntityDescription(
+        key=LydosHybridDeviceProperties.BOOST_REQ_TEMP,
+        name=f"{NAME} boost target temperature",
+        icon="mdi:thermometer-chevron-up",
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        get_native_min_value=lambda entity: entity.device.water_heater_minimum_temperature,
+        get_native_max_value=lambda entity: entity.device.water_heater_maximum_setpoint_temperature_maximum,
+        native_step=1,
+        get_native_value=lambda entity: entity.device.boost_req_temp_value,
+        set_native_value=lambda entity,
+        value: entity.device.async_set_water_heater_boost_req_temp(value),
+        system_types=[SystemType.VELIS],
+        whe_types=[WheType.LydosHybrid],
+    ),
 ]
 
 ARISTON_SELECT_TYPES: list[AristonSelectEntityDescription] = [
