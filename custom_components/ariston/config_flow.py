@@ -17,6 +17,7 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 from homeassistant.core import callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     API_URL_SETTING,
@@ -81,6 +82,7 @@ class AristonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.cloud_password,
                 self.cloud_api_url,
                 self.cloud_api_user_agent,
+                session=async_get_clientsession(self.hass),
             )
             if not reponse:
                 errors["base"] = "invalid_auth"
