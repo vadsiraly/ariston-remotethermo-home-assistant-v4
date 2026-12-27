@@ -37,6 +37,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.components.switch import SwitchEntityDescription
+from homeassistant.components.time import TimeEntityDescription
 from homeassistant.const import UnitOfEnergy, UnitOfTemperature, UnitOfTime
 from homeassistant.helpers.entity import EntityCategory, EntityDescription
 
@@ -153,6 +154,16 @@ class AristonSelectEntityDescription(
     get_current_option: Callable[[Any], str]
     get_options: Callable[[Any], list[str]]
     select_option: Callable[[Any, str], Coroutine]
+
+
+@dataclass(kw_only=True, frozen=True)
+class AristonTimeEntityDescription(
+    TimeEntityDescription, AristonBaseEntityDescription
+):
+    """A class that describes time entities."""
+
+    get_native_value: Callable[[Any], int | None]
+    set_native_value: Callable[[Any, int], Coroutine]
 
 
 ARISTON_CLIMATE_TYPES: list[AristonClimateEntityDescription] = [
@@ -1002,5 +1013,30 @@ ARISTON_SELECT_TYPES: list[AristonSelectEntityDescription] = [
         option: entity.device.async_set_water_heater_operation_mode(option),
         system_types=[SystemType.VELIS],
         whe_types=[WheType.Evo],
+    ),
+]
+
+ARISTON_TIME_TYPES: list[AristonTimeEntityDescription] = [
+    AristonTimeEntityDescription(
+        key=SeDeviceSettings.SE_NIGHT_BEGIN_AS_MINUTES,
+        name=f"{NAME} night mode start",
+        icon="mdi:weather-night",
+        entity_category=EntityCategory.CONFIG,
+        get_native_value=lambda entity: entity.device.night_mode_begin_as_minutes_value,
+        set_native_value=lambda entity,
+        value: entity.device.async_set_night_mode_begin_as_minutes_value(value),
+        system_types=[SystemType.VELIS],
+        whe_types=[WheType.LydosHybrid],
+    ),
+    AristonTimeEntityDescription(
+        key=SeDeviceSettings.SE_NIGHT_END_AS_MINUTES,
+        name=f"{NAME} night mode end",
+        icon="mdi:weather-sunset-up",
+        entity_category=EntityCategory.CONFIG,
+        get_native_value=lambda entity: entity.device.night_mode_end_as_minutes_value,
+        set_native_value=lambda entity,
+        value: entity.device.async_set_night_mode_end_as_minutes_value(value),
+        system_types=[SystemType.VELIS],
+        whe_types=[WheType.LydosHybrid],
     ),
 ]
