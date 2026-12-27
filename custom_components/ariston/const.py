@@ -416,7 +416,7 @@ ARISTON_SENSOR_TYPES: list[AristonSensorEntityDescription] = [
     AristonSensorEntityDescription(
         key="Domestic hot water heating pump electricity consumption",
         name=f"{NAME} domestic hot water heating pump electricity consumption",
-        icon="mdi:cash",
+        icon="mdi:heat-pump-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.TOTAL,
         device_class=SensorDeviceClass.ENERGY,
@@ -432,7 +432,7 @@ ARISTON_SENSOR_TYPES: list[AristonSensorEntityDescription] = [
     AristonSensorEntityDescription(
         key="Domestic hot water resistor electricity consumption",
         name=f"{NAME} domestic hot water resistor electricity consumption",
-        icon="mdi:cash",
+        icon="mdi:heating-coil",
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.TOTAL,
         device_class=SensorDeviceClass.ENERGY,
