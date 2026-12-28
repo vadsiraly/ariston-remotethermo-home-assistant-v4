@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import logging
 from typing import Any
 
@@ -78,12 +79,24 @@ class AristonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.cloud_api_user_agent = user_input[API_USER_AGENT]
             ariston = Ariston()
 
+            connect_kwargs: dict[str, Any] = {}
+            try:
+                params = inspect.signature(ariston.async_connect).parameters
+            except (TypeError, ValueError):
+                connect_kwargs["session"] = async_get_clientsession(self.hass)
+            else:
+                if "session" in params or any(
+                    param.kind == inspect.Parameter.VAR_KEYWORD
+                    for param in params.values()
+                ):
+                    connect_kwargs["session"] = async_get_clientsession(self.hass)
+
             reponse = await ariston.async_connect(
                 self.cloud_username,
                 self.cloud_password,
                 self.cloud_api_url,
                 self.cloud_api_user_agent,
-                session=async_get_clientsession(self.hass),
+                **connect_kwargs,
             )
             if not reponse:
                 errors["base"] = "invalid_auth"

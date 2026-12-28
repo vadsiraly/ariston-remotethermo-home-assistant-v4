@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import inspect
 import logging
-import time
+import time as time_mod
+from typing import Any
 
 import voluptuous as vol
 
@@ -135,7 +137,7 @@ def _remember_block(
             )
 
     cooldown = retry_after or RATE_LIMIT_FALLBACK_SECONDS
-    blocks[entry.entry_id] = (owner, time.time() + cooldown, cooldown)
+    blocks[entry.entry_id] = (owner, time_mod.time() + cooldown, cooldown)
     return cooldown
 
 
@@ -148,7 +150,20 @@ def _remaining_block(hass: HomeAssistant, entry: ConfigEntry) -> float:
     if owner != _block_owner(entry):
         del blocks[entry.entry_id]  # account or API URL changed
         return 0.0
-    return blocked_until - time.time()
+    return blocked_until - time_mod.time()
+
+
+def _connect_kwargs(client: Ariston, hass: HomeAssistant) -> dict[str, Any]:
+    """Pass HA's shared aiohttp session when the installed ariston library supports it."""
+    try:
+        params = inspect.signature(client.async_connect).parameters
+    except (TypeError, ValueError):
+        return {"session": async_get_clientsession(hass)}
+    if "session" in params or any(
+        param.kind == inspect.Parameter.VAR_KEYWORD for param in params.values()
+    ):
+        return {"session": async_get_clientsession(hass)}
+    return {}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -171,7 +186,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             entry.data[CONF_PASSWORD],
             api_url_setting,
             api_user_agent,
-            session=async_get_clientsession(hass),
+            **_connect_kwargs(ariston, hass),
         )
         if not reponse:
             _LOGGER.error(

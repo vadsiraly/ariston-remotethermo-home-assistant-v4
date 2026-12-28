@@ -152,7 +152,7 @@ class AristonWaterHeater(AristonEntity, WaterHeaterEntity):
         """Return current operation."""
         if (
             self.device.system_type == SystemType.VELIS
-            and self.device.water_heater_power_value is False
+            and getattr(self.device, "water_heater_power_value", None) is False
         ):
             return STATE_OFF
         return self.device.water_heater_current_mode_text
