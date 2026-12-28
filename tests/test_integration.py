@@ -53,6 +53,7 @@ from homeassistant.const import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import METRIC_SYSTEM
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
@@ -149,7 +150,11 @@ async def test_setup_creates_coordinators_and_unload_removes_entry_data(
     assert coordinators[BUS_ERRORS_COORDINATOR].update_interval.total_seconds() == 900
     assert coordinators[ENERGY_COORDINATOR].update_interval.total_seconds() == 1800
     client.async_connect.assert_awaited_once_with(
-        "user@example.com", "secret", ARISTON_API_URL, ARISTON_USER_AGENT
+        "user@example.com",
+        "secret",
+        ARISTON_API_URL,
+        ARISTON_USER_AGENT,
+        session=async_get_clientsession(hass),
     )
     client.async_hello.assert_awaited_once_with(
         "gateway-1", hass.config.units is METRIC_SYSTEM
