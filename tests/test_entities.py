@@ -4,14 +4,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from ariston.const import BsbZoneMode, PlantMode, SystemType, WheType, ZoneMode
+from ariston.const import BsbZoneMode, LydosPlantMode, PlantMode, SystemType, WheType, ZoneMode
 from homeassistant.components.climate import (
     ClimateEntityFeature,
     HVACAction,
     HVACMode,
 )
 from homeassistant.components.water_heater import WaterHeaterEntityFeature
-from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF
 
 from custom_components.ariston.climate import AristonThermostat
 from custom_components.ariston.const import (
@@ -466,6 +466,15 @@ def test_water_heater_properties_and_supported_features(coordinator, ariston_dev
     ariston_device.water_heater_current_mode_text = "eco"
     assert entity.operation_list == ["eco", "boost"]
     assert entity.current_operation == "eco"
+
+    ariston_device.water_heater_power_value = False
+    assert entity.current_operation == STATE_OFF
+
+    ariston_device.water_heater_power_value = True
+    ariston_device.water_heater_mode = LydosPlantMode
+    ariston_device.water_heater_current_mode_text = LydosPlantMode.BOOST.name
+    ariston_device.water_heater_maximum_setpoint_temperature_maximum = 75
+    assert entity.max_temp == 75
 
 
 @pytest.mark.parametrize("temperature", [None, 50])
