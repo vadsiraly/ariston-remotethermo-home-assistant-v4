@@ -17,6 +17,7 @@ from ariston.const import (
     EvoDeviceProperties,
     EvoLydosDeviceProperties,
     EvoOneDeviceProperties,
+    LydosDeviceProperties,
     MedDeviceSettings,
     MenuItemNames,
     NuosSplitHpState,
@@ -33,7 +34,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.components.climate import ClimateEntityDescription
-from homeassistant.components.number import NumberEntityDescription
+from homeassistant.components.number import NumberDeviceClass, NumberEntityDescription
 from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -633,7 +634,7 @@ ARISTON_SENSOR_TYPES: list[AristonSensorEntityDescription] = [
     AristonSensorEntityDescription(
         key="Domestic hot water heating pump electricity consumption",
         name=f"{NAME} domestic hot water heating pump electricity consumption",
-        icon="mdi:cash",
+        icon="mdi:heat-pump-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.TOTAL,
         device_class=SensorDeviceClass.ENERGY,
@@ -654,7 +655,7 @@ ARISTON_SENSOR_TYPES: list[AristonSensorEntityDescription] = [
     AristonSensorEntityDescription(
         key="Domestic hot water resistor electricity consumption",
         name=f"{NAME} domestic hot water resistor electricity consumption",
-        icon="mdi:cash",
+        icon="mdi:heating-coil",
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.TOTAL,
         device_class=SensorDeviceClass.ENERGY,
@@ -827,6 +828,17 @@ ARISTON_SENSOR_TYPES: list[AristonSensorEntityDescription] = [
             WheType.Lux,
             WheType.Lux2,
         ],
+    ),
+    AristonSensorEntityDescription(
+        key=LydosDeviceProperties.BOOST_REQ_TEMP,
+        name=f"{NAME} boost req temp",
+        icon="mdi:thermometer-chevron-up",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        get_native_value=lambda entity: entity.device.boost_req_temp_value,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        system_types=[SystemType.VELIS],
+        whe_types=[WheType.LydosHybrid],
     ),
     AristonSensorEntityDescription(
         key="holiday_end",
@@ -1167,6 +1179,8 @@ ARISTON_NUMBER_TYPES: list[AristonNumberEntityDescription] = [
         key=MedDeviceSettings.MED_MAX_SETPOINT_TEMPERATURE,
         name=f"{NAME} max setpoint temperature",
         icon="mdi:thermometer-high",
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         entity_category=EntityCategory.CONFIG,
         get_native_min_value=lambda entity: entity.device.water_heater_maximum_setpoint_temperature_minimum,
         get_native_max_value=lambda entity: entity.device.water_heater_maximum_setpoint_temperature_maximum,
@@ -1273,6 +1287,8 @@ ARISTON_NUMBER_TYPES: list[AristonNumberEntityDescription] = [
         key=SeDeviceSettings.SE_ANTI_COOLING_TEMPERATURE,
         name=f"{NAME} anti cooling temperature",
         icon="mdi:thermometer-alert",
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         entity_category=EntityCategory.CONFIG,
         get_native_min_value=lambda entity: entity.device.anti_cooling_temperature_minimum,
         get_native_max_value=lambda entity: entity.device.anti_cooling_temperature_maximum,
@@ -1280,6 +1296,21 @@ ARISTON_NUMBER_TYPES: list[AristonNumberEntityDescription] = [
         get_native_value=lambda entity: entity.device.anti_cooling_temperature_value,
         set_native_value=lambda entity,
         value: entity.device.async_set_cooling_temperature_value(int(value)),
+        whe_types=[WheType.LydosHybrid],
+    ),
+    AristonNumberEntityDescription(
+        key=LydosDeviceProperties.BOOST_REQ_TEMP,
+        name=f"{NAME} boost target temperature",
+        icon="mdi:thermometer-chevron-up",
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        get_native_min_value=lambda entity: entity.device.water_heater_minimum_temperature,
+        get_native_max_value=lambda entity: entity.device.water_heater_maximum_setpoint_temperature_maximum,
+        native_step=1,
+        get_native_value=lambda entity: entity.device.boost_req_temp_value,
+        set_native_value=lambda entity,
+        value: entity.device.async_set_water_heater_boost_req_temp(value),
+        system_types=[SystemType.VELIS],
         whe_types=[WheType.LydosHybrid],
     ),
 ]

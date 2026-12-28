@@ -114,6 +114,8 @@ def register_supported_entities(
 
 async def async_refresh_after_set(entity: CoordinatorEntity) -> None:
     """Refresh state after a write call, then publish the latest known state."""
+    if hasattr(entity.coordinator, "async_update_listeners"):
+        entity.coordinator.async_update_listeners()
     await entity.coordinator.async_request_refresh()
     entity.async_write_ha_state()
 
