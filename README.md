@@ -8,11 +8,13 @@ A Home Assistant custom integration for controlling and monitoring Ariston NET d
 
 This repository is a maintained fork of [`fustom/ariston-remotethermo-home-assistant-v3`](https://github.com/fustom/ariston-remotethermo-home-assistant-v3), paired with the companion API fork [`vadsiraly/python-ariston-api`](https://github.com/vadsiraly/python-ariston-api). It stays rebased on upstream `main` while adding extra **Ariston Lydos Hybrid** / **Velis** features and Home Assistant HTTP session reuse. Releases use **`1.x`** versioning to avoid version collisions with upstream `0.x` releases.
 
-[What's different in this fork](#whats-different-in-this-fork) · [Installation](#installation) · [Devices and features](#devices-and-features) · [Options](#options) · [Energy monitoring](#energy-monitoring) · [Automation actions](#automation-actions) · [Tests](#tests)
+For general supported devices, configuration options, energy monitoring, and automation actions inherited from upstream, see the [upstream README](https://github.com/fustom/ariston-remotethermo-home-assistant-v3#readme).
+
+[What's different in this fork](#whats-different-in-this-fork) · [Installation](#installation) · [Tests](#tests)
 
 ## What's different in this fork
 
-On top of everything in upstream (GALEVO, BSB, Velis, and Nuos Split support; HA 2026.11+ `native_*` properties; HTTP 429 rate-limit backoff; local-midnight daily energy sensors; and water heater write verification/retry), this fork adds:
+In addition to everything provided by [upstream](https://github.com/fustom/ariston-remotethermo-home-assistant-v3), this fork adds:
 
 - **Lydos Hybrid boost temperature control:**
   - Dedicated `Ariston boost req temp` temperature sensor and writable `Ariston boost target temperature` number entity.
@@ -25,7 +27,7 @@ On top of everything in upstream (GALEVO, BSB, Velis, and Nuos Split support; HA
 
 ## Installation
 
-The current release requires **Home Assistant 2026.10.4 or later**. See the [releases](https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4/releases) page for version notes.
+See the [releases](https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4/releases) page for version notes.
 
 > **Note:** This integration uses the `ariston` domain. If you previously installed the upstream integration, uninstall it in HACS before adding this fork.
 
@@ -49,44 +51,7 @@ The current release requires **Home Assistant 2026.10.4 or later**. See the [rel
 2. Search for **Ariston .NET (vadsiraly fork)** and enter your Ariston NET username and password. Keep the default API URL and user agent for standard setup.
 3. If the account has several devices, select one. Repeat **Add integration** for each additional device.
 
-## Devices and features
-
-The integration creates entities based on the system type, model, and features reported by the Ariston NET cloud:
-
-| Device family | Available features |
-| --- | --- |
-| **VELIS / Lydos Hybrid** (primary focus of this fork) | Power, temperature, and operating mode controls (including `off` state when powered down). Lydos and Lydos Hybrid expose a current temperature sensor. **Lydos Hybrid** additionally exposes boost target temperature (sensor + writable number), mode-aware `GREEN`/`BOOST` setpoint limits, permanent boost, anti-cooling, and night mode switch + start/end `time` entities. |
-| **VELIS** (Evo, Evo2, Lux, Lux2, Lydos, Andris 2) | Power, temperature, and operating mode controls, heating status, Eco switch, remaining time, and anti-legionella settings depending on model. |
-| **Nuos Split** (VELIS Slp) | Water heater controls, **Plant mode** selector (**Manual** / **Program**), boost, preheating, reduced temperature, holiday status and end date, and **heat pump state** (`lockout`, `idle`, `heating`, `anti-legionella`, `antifreeze`) with a **heat pump heating** binary sensor. |
-| **GALEVO** boilers, heat pumps, and hybrid systems | Per-zone thermostats, DHW controls and current/target temperature sensors, flow/return temperatures, circuit pressure, heat pump mode, heating pump status, and holiday status. |
-| **BSB** systems | Per-zone thermostats with preset modes and schedule-aware setpoints, flame status, and DHW controls/sensors where supported. |
-
-## Options
-
-Open the **Ariston** integration in **Settings → Devices & services** and select **Configure** on your device entry.
-
-| Option | Default | Purpose |
-| --- | --- | --- |
-| Zone Scan Interval | 180 seconds | How often to poll device and zone status. |
-| Energy Scan Interval | 60 minutes | How often to retrieve consumption data on devices with metering. |
-| Bus Errors Scan Interval | 600 seconds | How often to check for device bus errors. |
-| Device rated power (W) | Empty | Electrical power from the device label, used to estimate instantaneous power on supported resistive Velis water heaters. |
-
-## Energy monitoring
-
-- **Consumption (kWh):** Devices with metering report daily energy use (anchored to local midnight in your Home Assistant time zone, with DST-safe bucket history and Recorder revision booking). Lydos Hybrid exposes separate daily electricity sensors for the heat pump and electric resistor.
-- **Estimated instantaneous power (W):** Available on resistive Velis models (Evo, Evo2, Lux, Lydos, Andris 2) when **Device rated power (W)** is configured. Excluded on Lydos Hybrid because heat pump power modulates.
-
-## Automation actions
-
-| Action | What it does |
-| --- | --- |
-| `ariston.create_vacation` | Schedule or clear a holiday on a GALEVO or Nuos Split device. |
-| `ariston.set_item_by_id` | Set an Ariston device or thermostat property on a GALEVO system. |
-
 ## Tests
-
-The test suite matches upstream CI (Linux, Python 3.14.2):
 
 ```sh
 python -m pip install --require-hashes --only-binary=:all: -r requirements_test.txt
