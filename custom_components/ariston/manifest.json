@@ -1,6 +1,6 @@
 {
   "domain": "ariston",
-  "name": "Ariston",
+  "name": "Ariston .NET (vadsiraly fork)",
   "after_dependencies": ["recorder"],
   "categories": ["climate.thermostats_heating", "climate.water_heaters"],
   "codeowners": ["@vadsiraly"],
@@ -13,6 +13,6 @@
   "loggers": ["ariston"],
   "requirements": ["ariston@git+https://github.com/vadsiraly/python-ariston-api.git@1.0.0"],
   "ssdp": [],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "zeroconf": []
 }

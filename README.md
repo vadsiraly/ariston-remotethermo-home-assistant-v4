@@ -1,4 +1,4 @@
-# Ariston NET for Home Assistant (Fork)
+# Ariston .NET (vadsiraly fork)
 
 [![Tests](https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4/actions/workflows/tests.yml/badge.svg)](https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4/actions/workflows/tests.yml)
 [![Validate with hassfest](https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4/actions/workflows/hassfest.yml/badge.svg)](https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4/actions/workflows/hassfest.yml)
@@ -34,7 +34,7 @@ The current release requires **Home Assistant 2026.10.4 or later**. See the [rel
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=vadsiraly&repository=ariston-remotethermo-home-assistant-v4&category=integration)
 
 1. Click the button above, or in HACS go to **⋮ → Custom repositories**, add `https://github.com/vadsiraly/ariston-remotethermo-home-assistant-v4`, and choose **Integration**.
-2. Download **Ariston NET** from HACS.
+2. Download **Ariston .NET (vadsiraly fork)** from HACS.
 3. Restart Home Assistant.
 
 ### Manual installation
@@ -46,7 +46,7 @@ The current release requires **Home Assistant 2026.10.4 or later**. See the [rel
 ### Add your device
 
 1. In Home Assistant, go to **Settings → Devices & services → Add integration**.
-2. Search for **Ariston** and enter your Ariston NET username and password. Keep the default API URL and user agent for standard setup.
+2. Search for **Ariston .NET (vadsiraly fork)** and enter your Ariston NET username and password. Keep the default API URL and user agent for standard setup.
 3. If the account has several devices, select one. Repeat **Add integration** for each additional device.
 
 ## Devices and features
